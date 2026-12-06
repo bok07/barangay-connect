@@ -87,3 +87,9 @@ textarea{height:90px;resize:none}
 .card.match{border-left-color:#f5a623;background:#fff8e8}
 .badge[data-n="0"]{display:none}
 .screen input[hidden]{display:none}
+/* keep uploaded photos inside the thumbnail box */
+.card .thumb{position:relative;overflow:hidden}
+.card .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
+/* profile menu: stop the green header from covering the first row */
+.pro-head{padding-bottom:70px}
+.pro-menu{position:relative;z-index:2;margin-top:-40px}
