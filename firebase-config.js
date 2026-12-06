@@ -7,3 +7,4 @@ const firebaseConfig = {
   messagingSenderId: "1082547091808",
   appId: "1:1082547091808:web:7e714ae68323cc7e1b8605"
 };
+const ADMIN_EMAILS = ["barangay@gmail.com"];
