@@ -3,7 +3,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), db = firebase.firestore();
 const stamp = () => firebase.firestore.FieldValue.serverTimestamp();
 
-let me = null, items = [], notifs = [], unsubs = [], firstNotifLoad = true;
+let dynNews = [], me = null, items = [], notifs = [], unsubs = [], firstNotifLoad = true;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const load = (k, d) => JSON.parse(localStorage.getItem(k) || 'null') || d;
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -13,7 +13,7 @@ const today = () => new Date().toLocaleDateString('en-US', { month: 'short', day
 let requests = load('bc_requests', [{ name: 'Barangay Clearance', status: 'Processing', date: 'Nov 22, 2026' }]);
 let complaints = load('bc_complaints', [{ cat: 'Illegal Dumping', status: 'Under Review', date: 'Nov 21, 2026' }]);
 
-const news = [
+const staticNews = [
   { title: 'Barangay Clean-Up Drive This Saturday!', date: 'Nov 24, 2026', tag: 'Announcement', cls: 's-ann', icon: '🧹',
     body: ['Magandang araw, mga kababayan!',
       'Hinihikayat po ang lahat na makiisa sa ating Barangay Clean-Up Drive sa Sabado, Nobyembre 26, 2026 mula 7:00 AM sa Barangay Hall.',
@@ -39,6 +39,7 @@ function toast(msg) {
 }
 const openModal = id => document.getElementById(id).classList.add('show');
 const closeModal = id => document.getElementById(id).classList.remove('show');
+const allNews = () => [...dynNews, ...staticNews];
 const startApp = () => go(me ? 'home' : 'auth');
 
 // ================= Login / Sign up =================
@@ -68,18 +69,23 @@ async function doAuth() {
 function logout() { auth.signOut(); go('splash'); }
 function updateUserUI() {
   document.getElementById('proName').textContent = me.name;
-  document.getElementById('proEmail').textContent = me.email;
+  document.getElementById('proEmail').textContent = me.email + (me.admin ? ' · Barangay Staff' : '');
 }
 
 // Runs whenever someone logs in or out: starts/stops the live data listeners
 auth.onAuthStateChanged(u => {
   unsubs.forEach(f => f()); unsubs = []; firstNotifLoad = true;
-  if (!u) { me = null; items = []; notifs = []; renderLF(); updateBadges(); return; }
-  me = { uid: u.uid, name: u.displayName || u.email.split('@')[0], email: u.email };
+  if (!u) { me = null; dynNews = []; items = []; notifs = []; renderLF(); updateBadges(); return; }
+  me = { uid: u.uid, name: u.displayName || u.email.split('@')[0], email: u.email,
+    admin: (typeof ADMIN_EMAILS !== 'undefined' ? ADMIN_EMAILS : []).map(e => e.toLowerCase()).includes(u.email.toLowerCase()) };
   updateUserUI();
   unsubs.push(db.collection('items').orderBy('createdAt', 'desc').onSnapshot(s => {
     items = s.docs.map(d => ({ id: d.id, ...d.data() })); renderLF();
   }, e => toast(e.message)));
+  unsubs.push(db.collection('news').orderBy('createdAt', 'desc').onSnapshot(s => {
+    dynNews = s.docs.map(d => { const x = d.data(); return { title: esc(x.title), date: x.date, tag: x.tag, cls: 's-ann', icon: x.icon, body: (x.body || []).map(esc) }; });
+    renderNews();
+  }, () => {}));
   unsubs.push(db.collection('notifs').where('uid', '==', u.uid).onSnapshot(s => {
     notifs = s.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (b.createdAt?.seconds || 9e9) - (a.createdAt?.seconds || 9e9));
@@ -96,16 +102,73 @@ function lfTab(btn) {
   btn.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
   renderLF();
 }
+function lfTag(i) {
+  if (i.status === 'claimed') return '<span class="tag" style="background:#6b7a70">✅ Claimed</span>';
+  if (i.status === 'pending') return '<span class="tag" style="background:#f5a623">⏳ Claim pending</span>';
+  return `<span class="tag">${i.type}</span>`;
+}
+function lfActions(i) {
+  if (!me || i.status === 'claimed') return '';
+  const b = (c, t, fn) => `<button class="tag" style="background:${c};margin-top:6px" onclick="${fn}('${i.id}')">${t}</button>`;
+  let out = '';
+  if (i.type === 'Found' && !i.status && i.ownerId !== me.uid) out += b('#f5a623', "That's mine ✋", 'openClaim');
+  if (i.status === 'pending' && me.admin) out += b('#1e8e3e', 'Mark Claimed ✔', 'markClaimed') + b('#e5483f', 'Reject', 'rejectClaim');
+  if (i.ownerId === me.uid && !i.status) out += b('#8a948d', 'Done ✓', 'delItem');
+  return out;
+}
 function renderLF() {
   const q = document.getElementById('lfSearch').value.toLowerCase();
   const list = items.filter(i => i.type === lfType && (i.name + i.where).toLowerCase().includes(q));
-  document.getElementById('lfList').innerHTML = list.length ? list.map(i => `
-    <div class="card"><div class="thumb">${i.photo ? `<img src="${i.photo}" alt="">` : esc(i.icon)}</div>
+  document.getElementById('lfList').innerHTML = list.length ? list.map(i => {
+    const seeClaim = i.status === 'pending' && me && (me.admin || i.ownerId === me.uid || i.claimerId === me.uid);
+    return `
+    <div class="card" style="${i.status === 'claimed' ? 'opacity:.65' : ''}"><div class="thumb">${i.photo ? `<img src="${i.photo}" alt="">` : esc(i.icon)}</div>
       <div><b>${esc(i.name)}</b><small>${esc(i.where)}</small><small>🕒 ${esc(i.date)} · by ${esc(i.ownerName)}</small>
-      ${i.type === 'Found' && me && i.ownerId !== me.uid ? `<small>📧 ${esc(i.ownerEmail)}</small>` : ''}</div>
-      <div style="flex:none;align-items:flex-end"><span class="tag">${i.type}</span>
-      ${me && i.ownerId === me.uid ? `<button class="tag" style="background:#8a948d;margin-top:6px" onclick="delItem('${i.id}')">Done ✓</button>` : ''}</div></div>`).join('')
-    : '<p style="text-align:center;color:#6b7a70;margin:20px">No items yet.</p>';
+      ${i.type === 'Found' && !i.status && me && i.ownerId !== me.uid ? `<small>📧 ${esc(i.ownerEmail)}</small>` : ''}
+      ${seeClaim ? `<small>🙋 Claimed by ${esc(i.claimerName)}</small>` : ''}
+      ${i.status === 'pending' && me && me.admin ? `<small>📧 ${esc(i.claimerEmail)}</small><small>🔎 Proof: ${esc(i.claimProof)}</small>` : ''}</div>
+      <div style="flex:none;align-items:flex-end">${lfTag(i)}${lfActions(i)}</div></div>`;
+  }).join('') : '<p style="text-align:center;color:#6b7a70;margin:20px">No items yet.</p>';
+}
+
+// ---- Claim flow: owner taps "That's mine" -> Barangay verifies -> announcement ----
+const notify = (uid, text, goTo, match) => db.collection('notifs').add({ uid, text, go: goTo || 'Found', match: !!match, read: false, date: today(), createdAt: stamp() });
+const clearClaim = () => { const d = firebase.firestore.FieldValue.delete(); return { status: d, claimerId: d, claimerName: d, claimerEmail: d, claimProof: d, lostId: d }; };
+let claimId = null;
+function openClaim(id) {
+  claimId = id; const it = items.find(x => x.id === id);
+  claimItemName.textContent = `${it.name} - ${it.where}`; claimProof.value = ''; openModal('claimModal');
+}
+async function submitClaim() {
+  const it = items.find(x => x.id === claimId), proof = claimProof.value.trim();
+  if (!proof) return toast('Describe your proof first');
+  const myLost = items.find(x => x.type === 'Lost' && x.ownerId === me.uid && !x.status && similar(x.name, it.name));
+  try {
+    await db.collection('items').doc(it.id).update({ status: 'pending', claimerId: me.uid, claimerName: me.name, claimerEmail: me.email, claimProof: proof, lostId: myLost ? myLost.id : null });
+    await notify(it.ownerId, `${me.name} says the "${it.name}" you found is theirs. Please bring it to the Barangay Hall so staff can verify and return it.`);
+    await notify(me.uid, `Your claim for "${it.name}" was sent. Go to the Barangay Hall with a valid ID and proof of ownership.`);
+    closeModal('claimModal'); toast('Claim sent!');
+  } catch (e) { toast('Error: ' + e.message); }
+}
+async function markClaimed(id) {
+  const it = items.find(x => x.id === id);
+  try {
+    await db.collection('items').doc(id).update({ status: 'claimed', claimedAt: stamp() });
+    if (it.lostId) await db.collection('items').doc(it.lostId).update({ status: 'claimed' }).catch(() => {});
+    await db.collection('news').add({ title: `Item Returned: ${it.name}`, tag: 'Announcement', date: today(), icon: '✅', createdAt: stamp(),
+      body: ['Magandang araw, mga kababayan!', `Ang ${it.name} (${it.where}) ay nakuha na ng may-ari sa Barangay Hall.`, 'Maraming salamat po sa nakakita at sa pagiging matapat! 💚'] });
+    await notify(it.claimerId, `✅ Your "${it.name}" was verified and marked CLAIMED by the Barangay. Salamat po!`);
+    await notify(it.ownerId, `✅ The "${it.name}" you found was returned to its owner. Salamat sa pagiging matapat!`);
+    toast('Marked as claimed & announced');
+  } catch (e) { toast('Error: ' + e.message); }
+}
+async function rejectClaim(id) {
+  const it = items.find(x => x.id === id);
+  try {
+    await db.collection('items').doc(id).update(clearClaim());
+    await notify(it.claimerId, `Your claim for "${it.name}" could not be verified. Please visit the Barangay Hall.`);
+    toast('Claim rejected');
+  } catch (e) { toast('Error: ' + e.message); }
 }
 function previewPhoto(input) {
   const file = input.files[0]; if (!file) return;
@@ -212,7 +275,7 @@ function submitComplaint() {
 
 // ================= News =================
 function renderNews(filter = 'All') {
-  newsList.innerHTML = news.map((n, i) => ({ n, i }))
+  newsList.innerHTML = allNews().map((n, i) => ({ n, i }))
     .filter(({ n }) => filter === 'All' || n.tag === filter || (filter === 'Announcement' && n.tag === 'Advisory'))
     .map(({ n, i }) => `
     <div class="card link" style="background:#fff" onclick="openNews(${i})"><div class="thumb">${n.icon}</div>
@@ -224,13 +287,13 @@ function newsFilter(f, btn) {
 }
 let current = 0;
 function openNews(i) {
-  current = i; const n = news[i];
+  current = i; const n = allNews()[i];
   detailBody.innerHTML = `<div class="hero">${n.icon}</div><span class="status ${n.cls}">${n.tag}</span>
     <h2>${n.title}</h2><small>🗓️ ${n.date}</small>${n.body.map(p => `<p>${p}</p>`).join('')}`;
   go('detail');
 }
 async function share() {
-  const n = news[current];
+  const n = allNews()[current];
   if (navigator.share) { try { await navigator.share({ title: n.title, text: n.body[0] }); } catch (e) {} }
   else toast('Link copied to clipboard');
 }
