@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barangay Connect</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone" id="app">
+
+  <!-- SPLASH -->
+  <section class="screen splash" id="splash">
+    <div class="seal">🏛️</div>
+    <h1>Barangay<br>Connect</h1>
+    <p>Together for a safer,<br>more informed and<br>stronger community.</p>
+    <button class="btn" onclick="startApp()">Get Started ➜</button>
+  </section>
+
+  <!-- LOGIN / SIGN UP -->
+  <section class="screen" id="auth" style="inset:0;padding-top:50px;background:#fff">
+    <div class="seal" style="width:90px;height:90px;font-size:42px">🏛️</div>
+    <h2 style="text-align:center;color:var(--gd)">Barangay Connect</h2>
+    <div class="tabs two" style="margin-top:18px">
+      <button class="on" id="tabLogin" onclick="authMode(false)">Log In</button>
+      <button id="tabSignup" onclick="authMode(true)">Sign Up</button>
+    </div>
+    <input class="search" id="aName" placeholder="Full name" hidden>
+    <input class="search" id="aEmail" type="email" placeholder="Email">
+    <input class="search" id="aPass" type="password" placeholder="Password (6+ characters)">
+    <p id="authErr" style="color:var(--red);font-size:13px;min-height:18px"></p>
+    <button class="btn" id="aBtn" onclick="doAuth()">Log In</button>
+  </section>
+
+  <!-- HOME -->
+  <section class="screen" id="home">
+    <div class="topbar">
+      <div><small>Good Morning!</small><h2>Brgy. San Isidro</h2><small>Together, A Better Barangay 💚</small></div>
+      <button class="bell" onclick="go('notif')">🔔<span class="badge" id="bellBadge">0</span></button>
+    </div>
+    <div class="banner">
+      <div class="banner-box"><h3>Barangay Updates</h3><p>Stay informed with the latest news!</p>
+      <button class="btn small" onclick="go('news')">View News ➜</button></div>
+    </div>
+    <div class="quick">
+      <button onclick="go('lost')"><i style="background:#2f7df6">🔍</i>Lost &amp; Found</button>
+      <button onclick="go('request')"><i style="background:#58b368">📄</i>Request</button>
+      <button onclick="go('complain')"><i style="background:#e5483f">❗</i>Complain</button>
+      <button onclick="go('news')"><i style="background:#f5a623">📰</i>News &amp; Updates</button>
+    </div>
+    <div class="row-head"><b>Quick Links</b><a onclick="go('news')">See All ›</a></div>
+    <div class="card link" onclick="openNews(0)"><span class="emoji">📢</span><div><b>Barangay Clean-Up Drive This Saturday!</b><small>Nov 24, 2026</small></div></div>
+  </section>
+
+  <!-- LOST & FOUND -->
+  <section class="screen" id="lost">
+    <header><button class="back" onclick="go('home')">‹</button><h2>Lost &amp; Found</h2></header>
+    <input class="search" id="lfSearch" placeholder="🔍 Search item..." oninput="renderLF()">
+    <div class="tabs two">
+      <button class="on" data-t="Lost" onclick="lfTab(this)">Lost Items</button>
+      <button data-t="Found" onclick="lfTab(this)">Found Items</button>
+    </div>
+    <div id="lfList"></div>
+    <button class="btn" onclick="openModal('lfModal')">⊕ Report Lost/Found</button>
+  </section>
+
+  <!-- REQUEST -->
+  <section class="screen" id="request">
+    <header><button class="back" onclick="go('home')">‹</button><h2>Request</h2></header>
+    <h4>What do you need help with?</h4>
+    <div class="menu">
+      <button onclick="newRequest('Barangay Clearance')"><span>📄</span>Barangay Clearance<em>›</em></button>
+      <button onclick="newRequest('Certificate of Indigency')"><span>👥</span>Certificate of Indigency<em>›</em></button>
+      <button onclick="newRequest('Barangay Permit')"><span>🪪</span>Barangay Permit<em>›</em></button>
+      <button onclick="newRequest('Assistance / Aid')"><span>🤲</span>Assistance / Aid<em>›</em></button>
+      <button onclick="newRequest('Other Request')"><span>⋯</span>Other Request<em>›</em></button>
+    </div>
+    <div class="row-head"><b>My Requests</b><a>See All ›</a></div>
+    <div id="reqList"></div>
+  </section>
+
+  <!-- COMPLAIN -->
+  <section class="screen" id="complain">
+    <header><button class="back" onclick="go('home')">‹</button><h2>Complain</h2></header>
+    <h4>Report an issue or concern in our barangay.</h4>
+    <select id="cCat"><option value="">Select Category</option><option>Illegal Dumping</option><option>Noise Complaint</option><option>Broken Streetlight</option><option>Flooding / Drainage</option><option>Other</option></select>
+    <textarea id="cText" placeholder="Describe your concern..."></textarea>
+    <label class="attach">📷 Attach Photo <small>(Optional)</small><input type="file" accept="image/*" hidden id="cFile" onchange="this.parentNode.firstChild.nodeValue='✅ '+this.files[0].name+' '"></label>
+    <button class="btn" onclick="submitComplaint()">Submit Complaint</button>
+    <div class="row-head"><b>My Complaints</b><a>See All ›</a></div>
+    <div id="compList"></div>
+  </section>
+
+  <!-- NEWS -->
+  <section class="screen" id="news">
+    <header><button class="back" onclick="go('home')">‹</button><h2>News &amp; Updates</h2></header>
+    <div class="tabs" id="newsTabs">
+      <button class="on" onclick="newsFilter('All',this)">All</button>
+      <button onclick="newsFilter('Announcement',this)">Announcements</button>
+      <button onclick="newsFilter('Event',this)">Events</button>
+    </div>
+    <div id="newsList"></div>
+  </section>
+
+  <!-- NEWS DETAILS -->
+  <section class="screen" id="detail">
+    <header><button class="back" onclick="go('news')">‹</button><h2>News Details</h2></header>
+    <div id="detailBody"></div>
+    <button class="btn" onclick="share()">🔗 Share</button>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section class="screen" id="notif">
+    <header><button class="back" onclick="go('home')">‹</button><h2>Notifications</h2></header>
+    <button class="link-btn" onclick="readAll()">Mark all as read</button>
+    <div id="notifList"></div>
+  </section>
+
+  <!-- PROFILE / MORE -->
+  <section class="screen no-pad" id="profile">
+    <div class="pro-head"><button class="gear" onclick="toast('Settings opened')">⚙️</button>
+      <div class="avatar">👤</div><h2 id="proName">Resident</h2><small id="proEmail">Brgy. San Isidro</small></div>
+    <div class="menu pro-menu">
+      <button onclick="go('request')"><span>📄</span>My Requests<em>›</em></button>
+      <button onclick="go('complain')"><span>❗</span>My Complaints<em>›</em></button>
+      <button onclick="go('lost')"><span>📝</span>My Reports<em>›</em></button>
+      <button onclick="go('notif')"><span>🔔</span>Notifications<b class="badge static" id="profBadge">0</b></button>
+      <button onclick="toast('Barangay San Isidro — Together, A Better Barangay')"><span>ℹ️</span>About Barangay<em>›</em></button>
+      <button onclick="toast('Settings opened')"><span>⚙️</span>Settings<em>›</em></button>
+      <button onclick="logout()"><span>🚪</span>Log Out<em>›</em></button>
+    </div>
+  </section>
+
+  <!-- BOTTOM NAV -->
+  <nav id="nav">
+    <button data-s="home" onclick="go('home')">🏠<small>Home</small></button>
+    <button data-s="lost" onclick="go('lost')">🔍<small>Lost &amp; Found</small></button>
+    <button data-s="request" onclick="go('request')">🗓️<small>Request</small></button>
+    <button data-s="complain" onclick="go('complain')">🛡️<small>Complain</small></button>
+    <button data-s="profile" onclick="go('profile')">⋯<small>More</small></button>
+  </nav>
+
+  <!-- MODAL: report lost/found -->
+  <div class="modal" id="lfModal">
+    <div class="sheet">
+      <h3>Report Lost/Found</h3>
+      <select id="lfTypeSel"><option>Lost</option><option>Found</option></select>
+      <input id="lfName" placeholder="Item name (e.g. Blue Umbrella)">
+      <input id="lfWhere" placeholder="Where? (e.g. near the market)">
+      <label class="attach" id="lfPhotoBox">
+        <span id="lfPhotoText">📷 Add Photo of the Item <small>(Optional)</small></span>
+        <img id="lfPreview" alt="" hidden>
+        <input type="file" accept="image/*" hidden id="lfPhoto" onchange="previewPhoto(this)">
+      </label>
+      <button class="btn" onclick="addLF()">Submit Report</button>
+      <button class="btn ghost" onclick="closeModal('lfModal')">Cancel</button>
+    </div>
+  </div>
+  <div id="toast"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
