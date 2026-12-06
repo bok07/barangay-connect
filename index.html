@@ -35,7 +35,7 @@
   <!-- HOME -->
   <section class="screen" id="home">
     <div class="topbar">
-      <div><small>Good Morning!</small><h2>Brgy. San Isidro</h2><small>Together, A Better Barangay 💚</small></div>
+      <div><small>Good Morning!</small><h2>Brgy. calvario</h2><small>Together, A Better Barangay 💚</small></div>
       <button class="bell" onclick="go('notif')">🔔<span class="badge" id="bellBadge">0</span></button>
     </div>
     <div class="banner">
@@ -154,6 +154,16 @@
       </label>
       <button class="btn" onclick="addLF()">Submit Report</button>
       <button class="btn ghost" onclick="closeModal('lfModal')">Cancel</button>
+    </div>
+  </div>
+  <!-- MODAL: claim an item -->
+  <div class="modal" id="claimModal">
+    <div class="sheet">
+      <h3>That's mine! ✋</h3>
+      <p id="claimItemName" style="font-size:14px;color:#6b7a70;margin-bottom:10px"></p>
+      <textarea id="claimProof" placeholder="Proof it's yours: color, brand, what's inside, marks, when/where you lost it..."></textarea>
+      <button class="btn" onclick="submitClaim()">Send Claim</button>
+      <button class="btn ghost" onclick="closeModal('claimModal')">Cancel</button>
     </div>
   </div>
   <div id="toast"></div>
