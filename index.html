@@ -11,7 +11,7 @@
 
   <!-- SPLASH -->
   <section class="screen splash" id="splash">
-    <div class="seal">🏛️</div>
+    <div class="seal"><span data-icon="logo">🏛️</span></div>
     <h1>Barangay<br>Connect</h1>
     <p>Together for a safer,<br>more informed and<br>stronger community.</p>
     <button class="btn" onclick="startApp()">Get Started ➜</button>
@@ -19,7 +19,7 @@
 
   <!-- LOGIN / SIGN UP -->
   <section class="screen" id="auth" style="inset:0;padding-top:50px;background:#fff">
-    <div class="seal" style="width:90px;height:90px;font-size:42px">🏛️</div>
+    <div class="seal" style="width:90px;height:90px;font-size:42px"><span data-icon="logo">🏛️</span></div>
     <h2 style="text-align:center;color:var(--gd)">Barangay Connect</h2>
     <div class="tabs two" style="margin-top:18px">
       <button class="on" id="tabLogin" onclick="authMode(false)">Log In</button>
@@ -28,28 +28,43 @@
     <input class="search" id="aName" placeholder="Full name" hidden>
     <input class="search" id="aEmail" type="email" placeholder="Email">
     <input class="search" id="aPass" type="password" placeholder="Password (6+ characters)">
+    <a class="forgot" id="forgotLink" onclick="openForgot()">Forgot password?</a>
     <p id="authErr" style="color:var(--red);font-size:13px;min-height:18px"></p>
     <button class="btn" id="aBtn" onclick="doAuth()">Log In</button>
   </section>
 
+  <!-- SET NEW PASSWORD (opened from the email link) -->
+  <section class="screen" id="resetpw" style="inset:0;padding-top:50px;background:#fff">
+    <div class="seal" style="width:90px;height:90px;font-size:42px">🔑</div>
+    <h2 style="text-align:center;color:var(--gd)">Set New Password</h2>
+    <p style="text-align:center;font-size:14px;color:#6b7a70;margin:8px 0 16px">For <b id="rpEmail"></b></p>
+    <input class="search" id="rpNew" type="password" placeholder="New password (6+ characters)">
+    <input class="search" id="rpConf" type="password" placeholder="Confirm new password">
+    <p id="rpErr" style="color:var(--red);font-size:13px;min-height:18px"></p>
+    <button class="btn" onclick="doReset()">Save New Password</button>
+    <button class="btn ghost" onclick="go('auth')">Back to Log In</button>
+  </section>
+
   <!-- HOME -->
   <section class="screen" id="home">
-    <div class="topbar">
-      <div><small>Good Morning!</small><h2>Brgy. calvario</h2><small>Together, A Better Barangay 💚</small></div>
-      <button class="bell" onclick="go('notif')">🔔<span class="badge" id="bellBadge">0</span></button>
+    <div class="top-row">
+      <button class="hamb" onclick="go('profile')"><span data-icon="menu">☰</span></button>
+      <button class="bell" onclick="go('notif')"><span data-icon="bell">🔔</span><span class="badge" id="bellBadge">0</span></button>
     </div>
-    <div class="banner">
+    <div class="greet"><small id="greetText">Good Morning!</small><h2>Brgy. Sta.clara</h2><small>Together, A Better Barangay 💚</small></div>
+    <div class="banner" id="banner">
       <div class="banner-box"><h3>Barangay Updates</h3><p>Stay informed with the latest news!</p>
       <button class="btn small" onclick="go('news')">View News ➜</button></div>
     </div>
+    <div class="dots" id="bannerDots"></div>
     <div class="quick">
-      <button onclick="go('lost')"><i style="background:#2f7df6">🔍</i>Lost &amp; Found</button>
-      <button onclick="go('request')"><i style="background:#58b368">📄</i>Request</button>
-      <button onclick="go('complain')"><i style="background:#e5483f">❗</i>Complain</button>
-      <button onclick="go('news')"><i style="background:#f5a623">📰</i>News &amp; Updates</button>
+      <button onclick="go('lost')"><i style="background:#ffffff;box-shadow:0 2px 8px #0002"><span data-icon="lostfound">🔍</span></i>Lost &amp; Found</button>
+      <button onclick="go('request')"><i style="background:#58b368"><span data-icon="request">📄</span></i>Request</button>
+      <button onclick="go('complain')"><i style="background:#e5483f"><span data-icon="complain">❗</span></i>Complain</button>
+      <button onclick="go('news')"><i style="background:#ffffff"><span data-icon="news">📰</span></i>News &amp; Updates</button>
     </div>
     <div class="row-head"><b>Quick Links</b><a onclick="go('news')">See All ›</a></div>
-    <div class="card link" onclick="openNews(0)"><span class="emoji">📢</span><div><b>Barangay Clean-Up Drive This Saturday!</b><small>Nov 24, 2026</small></div></div>
+    <div class="card link" onclick="openNews(0)"><span class="emoji" data-icon="quickLink">📢</span><div><b>Barangay Clean-Up Drive This Saturday!</b><small>Nov 24, 2026</small></div></div>
   </section>
 
   <!-- LOST & FOUND -->
@@ -67,27 +82,30 @@
   <!-- REQUEST -->
   <section class="screen" id="request">
     <header><button class="back" onclick="go('home')">‹</button><h2>Request</h2></header>
+    <div id="reqForm">
     <h4>What do you need help with?</h4>
     <div class="menu">
-      <button onclick="newRequest('Barangay Clearance')"><span>📄</span>Barangay Clearance<em>›</em></button>
-      <button onclick="newRequest('Certificate of Indigency')"><span>👥</span>Certificate of Indigency<em>›</em></button>
-      <button onclick="newRequest('Barangay Permit')"><span>🪪</span>Barangay Permit<em>›</em></button>
-      <button onclick="newRequest('Assistance / Aid')"><span>🤲</span>Assistance / Aid<em>›</em></button>
-      <button onclick="newRequest('Other Request')"><span>⋯</span>Other Request<em>›</em></button>
-    </div>
-    <div class="row-head"><b>My Requests</b><a>See All ›</a></div>
+      <button onclick="newRequest('Barangay Clearance')"><span data-icon="clearance">📄</span>Barangay Clearance<em>›</em></button>
+      <button onclick="newRequest('Certificate of Indigency')"><span data-icon="indigency">👥</span>Certificate of Indigency<em>›</em></button>
+      <button onclick="newRequest('Barangay Permit')"><span data-icon="permit">🪪</span>Barangay Permit<em>›</em></button>
+      <button onclick="newRequest('Assistance / Aid')"><span data-icon="aid">🤲</span>Assistance / Aid<em>›</em></button>
+      <button onclick="newRequest('Other Request')"><span data-icon="other">⋯</span>Other Request<em>›</em></button>
+    </div></div>
+    <div class="row-head"><b id="reqTitle">My Requests</b><a>See All ›</a></div>
     <div id="reqList"></div>
   </section>
 
   <!-- COMPLAIN -->
   <section class="screen" id="complain">
     <header><button class="back" onclick="go('home')">‹</button><h2>Complain</h2></header>
+    <div id="compForm">
     <h4>Report an issue or concern in our barangay.</h4>
     <select id="cCat"><option value="">Select Category</option><option>Illegal Dumping</option><option>Noise Complaint</option><option>Broken Streetlight</option><option>Flooding / Drainage</option><option>Other</option></select>
     <textarea id="cText" placeholder="Describe your concern..."></textarea>
     <label class="attach">📷 Attach Photo <small>(Optional)</small><input type="file" accept="image/*" hidden id="cFile" onchange="this.parentNode.firstChild.nodeValue='✅ '+this.files[0].name+' '"></label>
     <button class="btn" onclick="submitComplaint()">Submit Complaint</button>
-    <div class="row-head"><b>My Complaints</b><a>See All ›</a></div>
+    </div>
+    <div class="row-head"><b id="compTitle">My Complaints</b><a>See All ›</a></div>
     <div id="compList"></div>
   </section>
 
@@ -97,8 +115,10 @@
     <div class="tabs" id="newsTabs">
       <button class="on" onclick="newsFilter('All',this)">All</button>
       <button onclick="newsFilter('Announcement',this)">Announcements</button>
+      <button onclick="newsFilter('Advisory',this)">Advisories</button>
       <button onclick="newsFilter('Event',this)">Events</button>
     </div>
+    <button class="btn" id="postNewsBtn" onclick="openModal('newsModal')" hidden>＋ Post News / Announcement</button>
     <div id="newsList"></div>
   </section>
 
@@ -107,6 +127,7 @@
     <header><button class="back" onclick="go('news')">‹</button><h2>News Details</h2></header>
     <div id="detailBody"></div>
     <button class="btn" onclick="share()">🔗 Share</button>
+    <button class="btn ghost" id="delNewsBtn" onclick="delNews()" hidden style="color:#e5483f;border-color:#e5483f">🗑 Delete this post</button>
   </section>
 
   <!-- NOTIFICATIONS -->
@@ -116,28 +137,91 @@
     <div id="notifList"></div>
   </section>
 
+  <!-- SETTINGS -->
+  <section class="screen" id="settings">
+    <header><button class="back" onclick="go('profile')">‹</button><h2>Settings</h2></header>
+    <div class="avatar" id="setAvatar" style="background:#e3efe5;margin-bottom:6px"><span>👤</span></div>
+    <p style="text-align:center;margin-bottom:14px"><b id="setName"></b></p>
+    <input type="file" accept="image/*" id="photoInput" hidden onchange="startCrop(this)">
+    <div class="menu">
+      <button onclick="photoInput.click()"><span data-icon="changePhoto">🖼️</span>Change &amp; Adjust Profile Picture<em>›</em></button>
+      <button onclick="removePhoto()"><span data-icon="removePhoto">🗑️</span>Remove Profile Picture<em>›</em></button>
+      <button onclick="openPw()"><span data-icon="changePassword">🔑</span>Change Password<em>›</em></button>
+      <button onclick="go('terms')"><span data-icon="terms">📜</span>Terms of Use<em>›</em></button>
+    </div>
+    <p id="pwStatus" style="font-size:13px;color:#6b7a70;margin:12px 4px"></p>
+  </section>
+
+  <!-- TERMS OF USE -->
+  <section class="screen doc" id="terms">
+    <header><button class="back" onclick="go('settings')">‹</button><h2>Terms of Use</h2></header>
+    <div class="card" style="display:block">
+      <p><small>Last updated: December 2026</small></p>
+      <h4>1. Acceptance</h4><p>By creating an account and using Barangay Connect, you agree to these terms. If you do not agree, please do not use the app.</p>
+      <h4>2. Your Account</h4><p>Use your real name and a working email. You are responsible for all activity under your account. Keep your password private and never share it.</p>
+      <h4>3. Password Policy</h4><p>For security, a password can be changed only once every 20 days. You must enter your current password to change it.</p>
+      <h4>4. Your Content</h4><p>Posts, photos, requests and complaints you submit must be true and your own. You allow the Barangay to view and use them to process your request or concern.</p>
+      <h4>5. Privacy</h4><p>Your name and email are used only for barangay services. When you post a found item, your name and email may be shown to the owner so they can contact you. Staff can see your requests and complaints.</p>
+      <h4>6. Not Allowed</h4><p>False reports, harassment, offensive or illegal content, spam, pretending to be another person, and trying to damage or break into the app.</p>
+      <h4>7. Barangay Staff</h4><p>Barangay staff may update the status of requests and complaints, remove posts that break these terms, and suspend accounts that misuse the app.</p>
+      <h4>8. Changes</h4><p>These terms may be updated. Continuing to use the app means you accept the new terms.</p>
+      <h4>9. Contact</h4><p>For questions, visit or contact the Barangay Hall.</p>
+    </div>
+  </section>
+
+  <!-- ABOUT BARANGAY -->
+  <section class="screen doc" id="about">
+    <header><button class="back" onclick="go('profile')">‹</button><h2>About Barangay</h2></header>
+    <div class="card" style="display:block">
+      <h3 style="color:var(--gd)">Barangay Connect</h3><small>Together for a safer, more informed and stronger community.</small>
+      <h4>Purpose of the App</h4>
+      <p>Barangay Connect brings barangay services closer to residents. With it you can:</p>
+      <ul>
+        <li><b>Lost &amp; Found:</b> report lost items, post found items and get notified of possible matches.</li>
+        <li><b>Request:</b> ask for a Barangay Clearance, Certificate of Indigency, Permit or Assistance, and be told when it is ready to claim.</li>
+        <li><b>Complain:</b> report concerns in the barangay, with a photo, and follow the action taken.</li>
+        <li><b>News &amp; Updates:</b> read announcements, advisories and events from the Barangay.</li>
+      </ul>
+    </div>
+    <div class="card" style="display:block">
+      <h3 style="color:var(--gd)">Rules &amp; Regulations</h3>
+      <ol style="padding-left:20px">
+        <li>Register with your <b>real name</b> and a working email. One person, one account.</li>
+        <li>Give <b>true and complete</b> information in every post, request and complaint. False reports are not allowed.</li>
+        <li>Be respectful. No insults, threats, harassment, or offensive and illegal content.</li>
+        <li>Post only items that are <b>really lost or found</b>. Use clear photos of the item only.</li>
+        <li>To claim a found item, describe proof of ownership. The item is released only at the <b>Barangay Hall</b> after staff verify it, so bring a <b>valid ID</b>.</li>
+        <li>Barangay documents are released at the Barangay Hall once the status says <b>Ready to Claim</b>. Bring a valid ID.</li>
+        <li>Do not post other people's private details (address, phone number, ID numbers).</li>
+        <li>Use complaints for real barangay concerns. For emergencies, contact the Barangay Hall or call 911 directly.</li>
+        <li>Never share your password. You may change it once every <b>20 days</b>.</li>
+        <li>Staff may remove posts and suspend accounts that break these rules.</li>
+      </ol>
+    </div>
+  </section>
+
   <!-- PROFILE / MORE -->
   <section class="screen no-pad" id="profile">
-    <div class="pro-head"><button class="gear" onclick="toast('Settings opened')">⚙️</button>
-      <div class="avatar">👤</div><h2 id="proName">Resident</h2><small id="proEmail">Brgy. San Isidro</small></div>
+    <div class="pro-head"><button class="gear" onclick="go('settings')"><span data-icon="gear">⚙️</span></button>
+      <div class="avatar" id="avatarBox"><span data-icon="avatar">👤</span></div><h2 id="proName">Resident</h2><small id="proEmail">Brgy. San Isidro</small></div>
     <div class="menu pro-menu">
-      <button onclick="go('request')"><span>📄</span>My Requests<em>›</em></button>
-      <button onclick="go('complain')"><span>❗</span>My Complaints<em>›</em></button>
-      <button onclick="go('lost')"><span>📝</span>My Reports<em>›</em></button>
-      <button onclick="go('notif')"><span>🔔</span>Notifications<b class="badge static" id="profBadge">0</b></button>
-      <button onclick="toast('Barangay San Isidro — Together, A Better Barangay')"><span>ℹ️</span>About Barangay<em>›</em></button>
-      <button onclick="toast('Settings opened')"><span>⚙️</span>Settings<em>›</em></button>
-      <button onclick="logout()"><span>🚪</span>Log Out<em>›</em></button>
+      <button onclick="go('request')"><span data-icon="myRequests">📄</span>My Requests<em>›</em></button>
+      <button onclick="go('complain')"><span data-icon="myComplaints">❗</span>My Complaints<em>›</em></button>
+      <button onclick="go('lost')"><span data-icon="myReports">📝</span>My Reports<em>›</em></button>
+      <button onclick="go('notif')"><span data-icon="notifications">🔔</span>Notifications<b class="badge static" id="profBadge">0</b></button>
+      <button onclick="go('about')"><span data-icon="about">ℹ️</span>About Barangay<em>›</em></button>
+      <button onclick="go('settings')"><span data-icon="settings">⚙️</span>Settings<em>›</em></button>
+      <button onclick="logout()"><span data-icon="logout">🚪</span>Log Out<em>›</em></button>
     </div>
   </section>
 
   <!-- BOTTOM NAV -->
   <nav id="nav">
-    <button data-s="home" onclick="go('home')">🏠<small>Home</small></button>
-    <button data-s="lost" onclick="go('lost')">🔍<small>Lost &amp; Found</small></button>
-    <button data-s="request" onclick="go('request')">🗓️<small>Request</small></button>
-    <button data-s="complain" onclick="go('complain')">🛡️<small>Complain</small></button>
-    <button data-s="profile" onclick="go('profile')">⋯<small>More</small></button>
+    <button data-s="home" onclick="go('home')"><span data-icon="navHome">🏠</span><small>Home</small></button>
+    <button data-s="lost" onclick="go('lost')"><span data-icon="navLostFound">🔍</span><small>Lost &amp; Found</small></button>
+    <button data-s="request" onclick="go('request')"><span data-icon="navRequest">🗓️</span><small>Request</small></button>
+    <button data-s="complain" onclick="go('complain')"><span data-icon="navComplain">🛡️</span><small>Complain</small></button>
+    <button data-s="profile" onclick="go('profile')"><span data-icon="navMore">⋯</span><small>More</small></button>
   </nav>
 
   <!-- MODAL: report lost/found -->
@@ -166,12 +250,77 @@
       <button class="btn ghost" onclick="closeModal('claimModal')">Cancel</button>
     </div>
   </div>
+  <!-- MODAL: write a request -->
+  <div class="modal" id="reqModal"><div class="sheet">
+    <h3 id="reqModalTitle">Request</h3>
+    <textarea id="reqDetails" placeholder="Write your request (purpose, details, your address...)"></textarea>
+    <button class="btn" onclick="submitRequest()">Send Request</button>
+    <button class="btn ghost" onclick="closeModal('reqModal')">Cancel</button>
+  </div></div>
+
+  <!-- MODAL: staff updates a request / complaint -->
+  <div class="modal" id="manageModal"><div class="sheet">
+    <h3 id="mgTitle">Update status</h3>
+    <p id="mgInfo" style="font-size:14px;color:#6b7a70;margin-bottom:10px"></p>
+    <textarea id="mgNote" placeholder="Message to the resident"></textarea>
+    <button class="btn" onclick="saveManage()">Update &amp; Notify Resident</button>
+    <button class="btn ghost" onclick="closeModal('manageModal')">Cancel</button>
+  </div></div>
+
+  <!-- MODAL: staff posts news -->
+  <div class="modal" id="newsModal"><div class="sheet">
+    <h3>Post News &amp; Updates</h3>
+    <select id="nTag"><option value="Announcement">Announcement</option><option value="Advisory">Advisory</option><option value="Event">Event</option></select>
+    <input id="nTitle" placeholder="Title">
+    <textarea id="nBody" placeholder="Write the details here..."></textarea>
+    <label class="attach"><span id="nPhotoText">📷 Add Photo <small>(Optional)</small></span>
+      <img id="nPreview" alt="" hidden style="display:block;width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-top:8px">
+      <input type="file" accept="image/*" hidden id="nPhoto" onchange="previewNewsPhoto(this)"></label>
+    <button class="btn" onclick="postNews()">Post</button>
+    <button class="btn ghost" onclick="closeModal('newsModal')">Cancel</button>
+  </div></div>
+  <!-- MODAL: forgot password -->
+  <div class="modal" id="fpModal"><div class="sheet">
+    <h3>Forgot Password</h3>
+    <p style="font-size:14px;color:#6b7a70;margin-bottom:10px">Enter the email you used to sign up. We will email you a link. Tap it to set a new password inside this app.</p>
+    <input id="fpEmail" type="email" placeholder="Email">
+    <p id="fpMsg" style="font-size:13px;min-height:18px;margin-bottom:6px"></p>
+    <button class="btn" onclick="sendReset()">Send Reset Link</button>
+    <button class="btn ghost" onclick="closeModal('fpModal')">Close</button>
+  </div></div>
+
+  <!-- MODAL: adjust profile picture -->
+  <div class="modal" id="cropModal"><div class="sheet" style="text-align:center">
+    <h3>Adjust Profile Picture</h3>
+    <small>Drag the photo to move it. Use the slider to zoom.</small>
+    <div id="cropBox"><img id="cropImg" alt="" draggable="false"></div>
+    <input type="range" id="cropZoom" min="1" max="3" step="0.02" value="1" oninput="zoomCrop(this.value)" style="width:80%;padding:0;border:0;margin:6px 0 10px">
+    <button class="btn" onclick="saveCrop()">Save</button>
+    <button class="btn ghost" onclick="closeModal('cropModal')">Cancel</button>
+  </div></div>
+
+  <!-- MODAL: change password -->
+  <div class="modal" id="pwModal"><div class="sheet">
+    <h3>Change Password</h3>
+    <input id="pwCur" type="password" placeholder="Current password">
+    <input id="pwNew" type="password" placeholder="New password (6+ characters)">
+    <input id="pwConf" type="password" placeholder="Confirm new password">
+    <p id="pwErr" style="color:var(--red);font-size:13px;min-height:18px;margin-bottom:6px"></p>
+    <small>After changing, you can change it again only after 20 days.</small>
+    <button class="btn" onclick="changePassword()">Change Password</button>
+    <button class="btn ghost" onclick="closeModal('pwModal')">Cancel</button>
+  </div></div>
   <div id="toast"></div>
 </div>
+<script>
+// Shows any JavaScript error on screen (helps debugging on a phone). You can delete this block later.
+window.onerror=function(m,s,l){document.body.insertAdjacentHTML('afterbegin','<pre style="color:#c00;position:fixed;top:0;left:0;right:0;z-index:99;background:#fff;padding:8px;font-size:12px;white-space:pre-wrap">⚠ '+m+' ('+String(s).split('/').pop()+':'+l+')</pre>')};
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="icons.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
